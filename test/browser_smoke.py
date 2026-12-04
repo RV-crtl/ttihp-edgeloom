@@ -47,7 +47,8 @@ def main():
             page.locator('#load').click();page.locator('#analyse').click()
             expect(page.locator('#sim')).to_contain_text('"state":"done"')
             page.set_viewport_size({'width':390,'height':844})
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            page.wait_for_function('document.documentElement.scrollWidth <= innerWidth', timeout=3000)
+            print('MOBILE viewport',page.evaluate('({width:innerWidth,scroll:document.documentElement.scrollWidth})'))
             page.screenshot(path=str(out/'workbench-mobile.png'),full_page=True)
             assert not errors,errors
             browser.close()

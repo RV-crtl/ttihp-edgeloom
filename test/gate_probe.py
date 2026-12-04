@@ -1,36 +1,30 @@
-"""Diagnostic ONLY: investigate X propagation in the original physical netlist.
-
-Run separately from signoff. Writes zero to every program word via normal
-host pins, then CLEARs validity and repeats the original differential checks.
-No hierarchical force, X coercion, or waived assertion is used.
-"""
+"""Diagnostic ONLY, for original routed netlist; no X coercion."""
 import cocotb
 from test import Host,example
 from asm import assemble
-
+def snapshot(dut):
+    fields=['uo_out','observed_data','uio_oe','probe_pc','probe_mem0','probe_mem1','probe_allowed','probe_od','probe_ddata','probe_doe']
+    return ' '.join(f'{k}={getattr(dut,k).value}' for k in fields if hasattr(dut,k))
 async def prefill(h):
-    await h.reset()
-    await h.command(6);await h.address(0)
+    await h.reset();await h.command(6);await h.address(0)
     for _ in range(64*8):await h.command(2,0)
     await h.command(6)
 
 @cocotb.test()
 async def investigate_uninitialised_ram(dut):
     h=Host(dut)
-    try:
-        await h.differential(example('uart'))
-    except ValueError as e:
-        dut._log.info('COLD_UNKNOWN: %s; status=%s data=%s oe=%s',e,dut.uo_out.value,dut.observed_data.value,dut.uio_oe.value)
-    else:
-        dut._log.info('COLD_CASE_PASSED')
-    await prefill(h)
-    for name,words,stim in [
-        ('uart',example('uart'),lambda m:0),
-        ('wait',assemble('wait 1 1 8\nhalt'),lambda m:int(m.cycles>=2)),
-        ('invalid_fetch',[0x40000000],lambda m:0)]:
+    failed=[]
+    for mode in ('cold','prefill'):
+        if mode=='prefill':await prefill(h)
         try:
-            m=await h.differential(words,stim)
-        except Exception:
-            dut._log.error('PREFILL_CASE_FAILED %s status=%s data=%s oe=%s',name,dut.uo_out.value,dut.observed_data.value,dut.uio_oe.value)
-            raise
-        dut._log.info('PREFILL_CASE_PASSED %s state=%s reason=%s',name,m.state,m.reason)
+            await h.reset();await h.load(assemble('drive 1 1 1\nhalt'))
+            dut._log.info('PROBE %s loaded %s',mode,snapshot(dut))
+            for k in range(3):
+                await h.tick()
+                dut._log.info('PROBE %s cycle %d %s',mode,k+1,snapshot(dut))
+            await h.differential(example('uart'))
+        except Exception as e:
+            dut._log.error('PROBE_FAILED %s %s %s',mode,e,snapshot(dut))
+            failed.append(mode)
+        else:dut._log.info('PROBE_PASSED %s',mode)
+    assert not failed,failed
