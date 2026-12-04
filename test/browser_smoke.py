@@ -47,6 +47,8 @@ def main():
             page.locator('#load').click();page.locator('#analyse').click()
             expect(page.locator('#sim')).to_contain_text('"state":"done"')
             page.set_viewport_size({'width':390,'height':844})
+            print('MOBILE_LAYOUT',page.evaluate("""() => ({width: innerWidth, scroll: document.documentElement.scrollWidth, elements:[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>({tag:e.tagName,id:e.id,cls:e.className,right:e.getBoundingClientRect().right,width:e.getBoundingClientRect().width})).slice(0,30)})"""))
+            page.screenshot(path=str(out/'workbench-mobile.png'),full_page=True)
             page.wait_for_function('document.documentElement.scrollWidth <= innerWidth', timeout=3000)
             print('MOBILE viewport',page.evaluate('({width:innerWidth,scroll:document.documentElement.scrollWidth})'))
             page.screenshot(path=str(out/'workbench-mobile.png'),full_page=True)

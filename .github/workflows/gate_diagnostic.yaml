@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'test/gate_probe.py'
+      - 'test/instrument_gate.py'
       - '.github/workflows/gate_diagnostic.yaml'
   workflow_dispatch:
 permissions:
@@ -87,3 +88,4 @@ jobs:
           path: |
             test/results.xml
             test/tb.fst
+            test/output/cone-*.json
