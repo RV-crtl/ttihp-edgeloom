@@ -30,6 +30,8 @@ jobs:
           python test/test_contract.py
           python test/test_analyse.py
           python test/test_workbench.py
+          python test/test_bundle.py
+          python tools/benchmark.py
       - name: Run tests
         run: |
           cd test
