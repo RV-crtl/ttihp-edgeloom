@@ -52,7 +52,7 @@ class Host:
             status=int(self.d.uo_out.value)&14
             expected={'running':2,'done':4,'fault':8}[m.state]
             assert status==expected,(k,m.pc,status,expected)
-            assert int(self.d.uio_out.value)==m.data,(k,'data')
+            assert int(self.d.observed_data.value)==m.data,(k,'data')
             assert int(self.d.uio_oe.value)==m.oe,(k,'oe')
             if m.state!='running':break
         else:raise AssertionError('test cycle bound exceeded')
