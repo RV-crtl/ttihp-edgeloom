@@ -21,7 +21,7 @@ in 0 msb
 delay 30
 drive 2 0 2
 ifrx 1 0 addr_ok
-jmp nack
+jmp stop
 addr_ok:
 # Read one byte; leave SDA released; terminate with master NACK.
 count 8
@@ -40,19 +40,14 @@ drive 2 0 0
 wait 2 2 128
 delay 50
 drive 2 0 2
-finish: drive 1 0 1
+count 2
+stop: drive 1 0 1
 delay 50
 drive 2 0 0
 wait 2 2 128
 delay 50
 drive 1 0 0
 delay 50
-halt
-nack: drive 1 0 1
-delay 50
-drive 2 0 0
-wait 2 2 128
-delay 50
-drive 1 0 0
-delay 50
+loop success
 fail
+success: halt
