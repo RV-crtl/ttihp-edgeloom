@@ -1,42 +1,49 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# EdgeLoom — Contract-Guarded Programmable Protocol ASIC
 
-# Tiny Tapeout Verilog Project Template
+[![RTL tests](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/test.yaml/badge.svg)](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/test.yaml)
+[![GDS flow](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/gds.yaml/badge.svg)](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/gds.yaml)
 
-- [Read the documentation for project](docs/info.md)
+**Phase 2 / v0.2 physical-design candidate.** Jane Street Protocol Emulator ASIC Competition, IHP CMOS5L, 8x4 Tiny Tapeout tiles. One reloadable 64-word processor executes protocol software with a separate host-owned transaction contract. No hardwired UART/SPI/I2C peripheral.
 
-## What is Tiny Tapeout?
+## Why EdgeLoom?
+An independent hardware guard checks candidate pin values and directions before registering them, enforces allowed-output and open-drain masks, and stops execution on a finite cycle budget even if the program loops. The program cannot relax the contract. All GPIO are released on termination, abort, reset or deselection. These are synchronous logical properties, not guarantees of analog safety, glitch freedom or protection from an untrusted host.
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+## Design and evidence
+- 64 x 32-bit volatile program words, explicit validity bits; no assumed power-on state.
+- 16-bit TX/RX and loop registers, masked pin updates, timed shifts, bounded waits, conditional branches.
+- 8 bidirectional protocol pins; dedicated input/output pins implement a nibble command/ACK programming interface.
+- Official Tiny Tapeout IHP template targets ihp-sg13cmos5l. The template timing constraint is 20 ns (50 MHz stretch target); examples use 20 MHz. Neither is a measured silicon result.
 
-To learn more and get started, visit https://tinytapeout.com.
+| Example | Words | Current demonstration |
+|---|---:|---|
+| UART | 13 | 8N1 TX, 20 clocks/bit |
+| SPI | 12 | Mode 0, one byte TX/RX |
+| I2C | 31 | Address-only, ACK/NACK and stuck-low timeout |
+| Manchester | 19 | 8-bit custom waveform |
 
-## Set up your Verilog project
+## Reproduce
+Python 3:
+```sh
+python test/test_model.py
+python test/test_host.py
+python test/test_contract.py
+python tools/asm.py examples/spi.asm -o examples/spi.hex
+```
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+With Icarus Verilog, install the pinned Python dependencies and run:
+```sh
+pip install -r test/requirements.txt
+cd test
+make
+python -m cocotb_tools.check_results results.xml
+```
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+The same pin-level tests are configured for the official functional gate-level simulation. See Actions for mapped area, timing reports, GDS and precheck. Do not treat workflow dispatch or template-only results as design signoff.
 
-## Enable GitHub actions to build the results page
+## Documentation
+[Architecture and prior art](docs/architecture-decision.md) · [ISA and programming](docs/isa.md) · [Datasheet](docs/info.md) · [Verification plan](docs/verification.md) · [Local regression record](evidence/phase2-model.txt)
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+## Status and limits
+The Python models passed their local regression, including directed protocol cases, 1,000 random WAIT cases, 2,000 random contract programs and 128 per-pin truth-table cases. RTL simulation and physical implementation are being assessed by the official workflows; do not claim tapeout readiness before checking this revision's results. There is no fabricated silicon yet. Full UART RX and multi-byte I2C remain development goals; the host interface adapter is not yet board-tested.
 
-## Resources
-
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+Open source under Apache-2.0. ChatGPT assisted architecture, RTL, assembler, model, verification and documentation. Formal proofs and independently decoded protocol transactions remain planned.

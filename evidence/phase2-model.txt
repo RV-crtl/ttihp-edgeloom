@@ -1,0 +1,7 @@
+Local v0.2 overlay regression before publication:
+sha256sum -c SHA256SUMS.txt: 29/29 OK
+python test/test_model.py: Ran 7 tests in 0.043s, OK
+python test/test_host.py: Ran 4 tests in 0.004s, OK
+python test/test_contract.py: Ran 5 tests in 0.133s, OK
+Seeded cases inside groups: 1000 WAIT, 2000 random contract programs, 128 per-pin contract truth table, 128 deadline boundary cases.
+Local tools: no Icarus, Verilator, Yosys or IHP PDK installed. Remote CI is required to establish RTL and physical-design results.

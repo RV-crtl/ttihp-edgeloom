@@ -1,47 +1,8 @@
-# Sample testbench for a Tiny Tapeout project
+# EdgeLoom tests
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+Run the architectural and host regression from the repository root:
+- python test/test_model.py
+- python test/test_host.py
+- python test/test_contract.py
 
-## Setting up
-
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
-
-## How to run
-
-To run the RTL simulation:
-
-```sh
-make -B
-```
-
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
-
-Then run:
-
-```sh
-make -B GATES=yes
-```
-
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
-
-```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+Install Icarus Verilog and the packages in requirements.txt. From this directory, run make and python -m cocotb_tools.check_results results.xml. The testbench loads programs via the external pins and compares each cycle with the independent architectural model. The official Tiny Tapeout GDS action also invokes the same tests with GATES=yes and the generated gate-level netlist. The model tests and gate-level tests do not establish silicon timing or CDC correctness.
