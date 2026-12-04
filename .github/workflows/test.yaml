@@ -28,6 +28,8 @@ jobs:
           python test/test_model.py
           python test/test_host.py
           python test/test_contract.py
+          python test/test_analyse.py
+          python test/test_workbench.py
       - name: Run tests
         run: |
           cd test

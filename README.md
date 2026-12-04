@@ -3,7 +3,7 @@
 [![RTL tests](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/test.yaml/badge.svg)](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/test.yaml)
 [![GDS flow](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/gds.yaml/badge.svg)](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/gds.yaml)
 
-**Phase 4 / compact protocols and formal verification candidate.** Jane Street Protocol Emulator ASIC Competition, IHP CMOS5L, 8x4 Tiny Tapeout tiles. One reloadable 64-word processor executes protocol software with a separate host-owned transaction contract. No hardwired UART/SPI/I2C peripheral.
+**Phase 5 / contract inference and programming workbench candidate.** Jane Street Protocol Emulator ASIC Competition, IHP CMOS5L, 8x4 Tiny Tapeout tiles. One reloadable 64-word processor executes protocol software with a separate host-owned transaction contract. No hardwired UART/SPI/I2C peripheral.
 
 ## Why EdgeLoom?
 An independent hardware guard checks candidate pin values and directions before registering them, enforces allowed-output and open-drain masks, and stops execution on a finite cycle budget even if the program loops. The program cannot relax the contract. All GPIO are released on termination, abort, reset or deselection. These are synchronous logical properties, not guarantees of analog safety, glitch freedom or protection from an untrusted host.
@@ -29,11 +29,14 @@ An independent hardware guard checks candidate pin values and directions before 
 | SPI16 | 12 | Two-byte full-duplex transfer, mode 0 |
 | I2C write | 52 | Address + payload, ACK/NACK and STOP cleanup |
 | I2C read | 50 | Address + one-byte read, terminal master NACK |
-
 | WS2812-style | 25 | 24-bit GRB pulse-width stream |
 | 1-Wire | 20 | Reset, presence, command-byte write |
 
-The Phase 4 regression passed 9/9 RTL test groups, including all previous checks, exact WS2812-style pulse widths and 1-Wire presence/write-slot checks. See [Phase 4](docs/phase4.md) and [remote RTL run](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47411744513). The Phase 3 pin-level regression passed 7/7 test groups (including 24 valid UART RX frames, 3 UART error scenarios, 4 SPI16 transfers, 12 successful I2C transactions and 4 I2C error scenarios). This expands coverage without changing the Phase 2 silicon RTL. See [Phase 3 verification](docs/phase3.md) and [successful remote RTL workflow](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47408330577). Formal and GDS results are pending.
+The Phase 4 regression passed 9/9 RTL test groups, including all previous checks, exact WS2812-style pulse widths and 1-Wire presence/write-slot checks. See [Phase 4](docs/phase4.md) and [remote RTL run](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47411744513). The Phase 3 pin-level regression passed 7/7 test groups (including 24 valid UART RX frames, 3 UART error scenarios, 4 SPI16 transfers, 12 successful I2C transactions and 4 I2C error scenarios). This expands coverage without changing the Phase 2 silicon RTL. See [Phase 3 verification](docs/phase3.md) and [successful remote RTL workflow](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47408330577). The [Phase 4 formal run](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47411939068) proved the specified synchronous contract invariants by induction. GDS results remain pending.
+
+## Phase 5 tools
+
+[Contract inference and workbench](docs/phase5.md): `python tools/analyse.py examples/pulsetag.asm` or `python tools/workbench.py` and open http://127.0.0.1:8095/. The abstract analyser recommends a sufficient transaction budget, output mask and compatible open-drain mask, or abstains. The new PulseTag program is a custom request/response example. Phase 5 verification is pending.
 
 ## Reproduce
 Python 3:
@@ -60,4 +63,4 @@ The same pin-level tests are configured for the official functional gate-level s
 ## Status and limits
 The Python models passed their local regression, including directed protocol cases, 1,000 random WAIT cases, 2,000 random contract programs and 128 per-pin truth-table cases. RTL simulation and physical implementation are being assessed by the official workflows; do not claim tapeout readiness before checking this revision's results. There is no fabricated silicon yet. Full UART streaming, arbitrary-length I2C and further timing coverage remain development goals; the host interface adapter is not yet board-tested.
 
-Open source under Apache-2.0. ChatGPT assisted architecture, RTL, assembler, model, verification and documentation. Independent wire-level verification is established for the tested cases; unbounded formal proof and physical signoff remain open.
+Open source under Apache-2.0. ChatGPT assisted architecture, RTL, assembler, model, verification and documentation. Independent wire-level verification is established for the tested cases; Phase 4 synchronous invariants are formally proven under the stated reset/two-state assumptions; physical signoff remains open.

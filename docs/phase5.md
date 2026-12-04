@@ -1,0 +1,12 @@
+# Phase 5 — program contracts and workbench
+
+No RTL, tile, or physical constraint changes. The Phase 4 formal run 47411939068 proved its synchronous invariants by temporal induction, including arbitrary-address memory stability. The current analyser is **not that formal proof**. It independently constructs an abstract instruction-boundary graph for a contiguous program loaded at address zero, entry zero, fresh START, arbitrary synchronized GPIO samples, no host abort/reset, and no restrictive deadline or masks. TX, count, GPIO and OE are exact; RX bits may be unknown. WAIT contributes at most its limit on successful or timeout edges; no mask means immediate success. Conditional RX branches overapproximate unknown bits without refinement. All cycles have positive cost; a reachable abstract cycle or state cap leads to abstention. A DAG longest path bounds termination (HALT or fault). One extra cycle is reserved if any non-HALT terminal is possible, because the hardware only allows HALT to issue on the last budget edge. Output union and never-high driven pins yield a sufficient allowed mask and maximum compatible open-drain subset, not an electrical safety assessment.
+
+The inferred contract is relative to this instruction semantics and the analysis assumptions. It is not a proof of correct protocol behaviour or an optimal bound. Abstraction can admit infeasible paths, and budget capacity can be exceeded. Unknown results deliberately yield no recommendation. The program SHA-256 binds the report to the big-endian instruction bytes.
+
+Run: python tools/analyse.py examples/pulsetag.asm
+Workbench: python tools/workbench.py then open http://127.0.0.1:8095/. No Python dependencies for these tools. The workbench assembles, analyses, simulates one selected synchronized-input trace, displays GPIO direction/value and exports HEX and a JSON programming bundle. Its trace and simulation are resource limited. It is a local development application, not an attached physical programmer.
+
+PulseTag is a project-defined request/response test: request on GPIO0, selector on GPIO1, response on GPIO2, four LSB-first tag bits at eight clocks per bit. It demonstrates a new program using the previously proven RTL. The tests check two tags at three request delays and timeout/permission/deadline negative controls.
+
+RTL, analyser, HTTP and formal CI must be checked on the committed revision. Physical signoff is still outstanding.
