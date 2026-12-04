@@ -1,6 +1,6 @@
 # Fabrication release gate
 
-Status at Phase 6 preparation: NOT READY for final submission. The Phase 5 official GDS run 47413128406 remains in progress and returned no artifacts when checked. The earlier physical runs also remain in progress. RTL and formal proofs do not substitute for physical implementation.
+Status: NOT READY. The baseline GDS build passed, with 24.3651% standard-cell utilisation and positive setup/hold slack at 50 MHz. See [physical evidence](../evidence/phase6-physical-baseline.md). Gate-level regression failed on unknown output values; the controlled diagnostic is not signoff. Precheck and final-revision physical results must be inspected. GitHub Pages viewer deployment requires repository configuration. RTL and formal proofs do not substitute for gate-level verification.
 
 For the final submitted commit, record:
 - exact commit, RTL hash, info.yaml/config.json hashes, flow version, PDK, tile allocation

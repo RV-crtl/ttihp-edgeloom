@@ -1,0 +1,64 @@
+name: baseline gate diagnostic
+on:
+  push:
+    paths:
+      - 'test/gate_probe.py'
+      - '.github/workflows/gate_diagnostic.yaml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  probe:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      PDK: ihp-sg13cmos5l
+      PDK_ROOT: /home/runner/pdk
+    steps:
+      - uses: actions/checkout@v7
+      - name: Retrieve exact baseline fabrication artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+          run-id: 47402864177
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Verify provenance and netlist source
+        run: |
+          python - <<'PY'
+          import json,pathlib,hashlib
+          root=pathlib.Path('baseline')
+          meta=next(root.rglob('commit_id.json'))
+          assert json.loads(meta.read_text())['commit']=='97afe043f406333e25f25123fd9aadc41bafde6e'
+          src=next(root.rglob('project.v'))
+          assert hashlib.sha256(src.read_bytes()).hexdigest()=='cf9ca52179be0d877a9f04c62e882ba042fb3b0ef532a8e0d8e0d1f1efd1618b'
+          net=next(root.rglob('tt_um_rv_crtl_edgeloom.v'))
+          pathlib.Path('test/gate_level_netlist.v').write_bytes(net.read_bytes())
+          PY
+      - uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: e73adb4045731ddec21634146d536380057f6a26
+          pdk_root: /home/runner/pdk
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: pip install -r test/requirements.txt
+      - name: Install same Icarus as official gate flow
+        run: |
+          wget https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          sudo apt-get update -y
+          sudo apt-get install -y ./iverilog_13.0-1_amd64.deb
+      - name: Controlled RAM-prefill diagnostic (not signoff)
+        run: |
+          cd test
+          GATES=yes make COCOTB_TEST_MODULES=gate_probe
+          python -m cocotb_tools.check_results results.xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: baseline-gate-diagnostic
+          path: |
+            test/results.xml
+            test/tb.fst
