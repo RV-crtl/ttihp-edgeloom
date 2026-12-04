@@ -9,7 +9,7 @@ rtl=(root/'src/project.v').read_text()
 assert rtl.count('endmodule')==1
 props=(root/'formal/properties.vh').read_text()
 helptext=subprocess.check_output(['yosys','-Q','-T','-p','help chformal'],text=True)
-lower='chformal -lower; ' if '-lower' in helptext else ''
+lower='async2sync; chformal -lower; ' if '-lower' in helptext else ''
 with tempfile.TemporaryDirectory() as d:
     path=Path(d)/'formal.v'
     path.write_text(rtl.replace('endmodule',props+'\nendmodule'))
