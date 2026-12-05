@@ -21,11 +21,13 @@
 
   "//": "Phase 7: strengthen electrical repair margins; preserve the clock and all checks.",
   "DESIGN_REPAIR_MAX_SLEW_PCT": 30,
-  "DESIGN_REPAIR_MAX_CAP_PCT": 30,
+  "DESIGN_REPAIR_MAX_CAP_PCT": 50,
   "RUN_POST_GRT_DESIGN_REPAIR": 1,
   "//": "Phase 10: increase post-route repair margin from resolved default 10%; no relaxed limits.",
   "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30,
-  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 40,
+  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 60,
+  "//": "Phase 11: target four sinks before antenna diode insertion; library limits remain binding.",
+  "MAX_FANOUT_CONSTRAINT": 4,
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,

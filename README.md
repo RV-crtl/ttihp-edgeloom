@@ -3,7 +3,7 @@
 [![RTL tests](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/test.yaml/badge.svg)](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/test.yaml)
 [![GDS flow](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/gds.yaml/badge.svg)](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/gds.yaml)
 
-**Phase 10 / WAIT reset remediation — physical signoff outstanding.** Jane Street Protocol Emulator ASIC Competition, IHP CMOS5L, 8x4 Tiny Tapeout tiles. One reloadable 64-word processor executes protocol software with a separate host-owned transaction contract. No hardwired UART/SPI/I2C peripheral.
+**Phase 11 / routed functional verification passed — electrical cleanup pending.** Jane Street Protocol Emulator ASIC Competition, IHP CMOS5L, 8x4 Tiny Tapeout tiles. One reloadable 64-word processor executes protocol software with a separate host-owned transaction contract. No hardwired UART/SPI/I2C peripheral.
 
 ## Why EdgeLoom?
 An independent hardware guard checks candidate pin values and directions before registering them, enforces allowed-output and open-drain masks, and stops execution on a finite cycle budget even if the program loops. The program cannot relax the contract. All GPIO are released on termination, abort, reset or deselection. These are synchronous logical properties, not guarantees of analog safety, glitch freedom or protection from an untrusted host.
@@ -77,3 +77,7 @@ The prior official GDS and precheck passed, but functional gate simulation faile
 ## Phase 10 remediation
 
 The Phase 7 routed GDS and precheck passed, but six of eleven functional gate groups still failed. Read-only diagnosis traced the remaining WAIT-path unknowns to three counter bits. The candidate isolates the reset-dominant WAIT datapath and adds full-width boundary tests. See [evidence](evidence/phase10-wait-remediation.md). Final results are pending.
+
+## Phase 11: routed functional closure
+
+The official [Phase 10 fabrication run](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47470652770) passed GDS, precheck and 12/12 routed tests. The strict internal audit still rejects four fanout and two capacitance violations. [Physical evidence and targeted cleanup](evidence/phase11-physical-closure.md). The current revision changes physical repair settings only, not RTL. Hosted viewer deployment is conditional on Pages being enabled; layout artifacts remain available.

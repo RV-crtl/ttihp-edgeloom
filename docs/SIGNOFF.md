@@ -1,6 +1,6 @@
 # Fabrication release gate
 
-Status: NOT READY. The baseline GDS build passed, with 24.3651% standard-cell utilisation and positive setup/hold slack at 50 MHz. See [physical evidence](../evidence/phase6-physical-baseline.md). Gate-level regression failed on unknown output values; the controlled diagnostic is not signoff. Precheck and final-revision physical results must be inspected. GitHub Pages viewer deployment requires repository configuration. RTL and formal proofs do not substitute for gate-level verification.
+Status: NOT READY under strict internal release gate. Phase 10 passed official GDS, precheck and 12/12 routed groups; audit identified four fanout and two capacitance violations. See [Phase 11 physical evidence](../evidence/phase11-physical-closure.md). Current revision tightens repair targets without altering RTL. Reinspect the exact final candidate.
 
 For the final submitted commit, record:
 - exact commit, RTL hash, info.yaml/config.json hashes, flow version, PDK, tile allocation

@@ -41,7 +41,30 @@ jobs:
     needs: gds
     runs-on: ubuntu-26.04
     permissions:
+      contents: read
       pages: write # to deploy to Pages
       id-token: write # to verify the deployment originates from an appropriate source
     steps:
-      - uses: TinyTapeout/tt-gds-action/viewer@ttihp27a
+      - name: Inspect Pages availability
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)
+          case "$enabled" in true|false) ;; *) exit 1;; esac
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+      - name: Deploy official 3D viewer when Pages is enabled
+        if: steps.pages.outputs.enabled == 'true'
+        uses: TinyTapeout/tt-gds-action/viewer@ttihp27a
+      - name: Provide offline layout when Pages is disabled
+        if: steps.pages.outputs.enabled == 'false'
+        run: |
+          cat <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          ## Offline layout available
+          GitHub Pages is disabled. The official GDS build already publishes
+          `gds_render` (layout images) and `tt_submission` (GDS, OAS, LEF and netlist)
+          in this run's artifacts. No hosted viewer is deployed.
+          Enable Pages with GitHub Actions as source to activate the official viewer.
+          This optional presentation step does not waive any fabrication or simulation check.
+          EOF
