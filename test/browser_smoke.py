@@ -52,6 +52,8 @@ def main():
             page.wait_for_function('document.documentElement.scrollWidth <= innerWidth', timeout=3000)
             print('MOBILE viewport',page.evaluate('({width:innerWidth,scroll:document.documentElement.scrollWidth})'))
             page.screenshot(path=str(out/'workbench-mobile.png'),full_page=True)
+            page.set_viewport_size({'width':320,'height':780})
+            page.wait_for_function('document.documentElement.scrollWidth <= innerWidth', timeout=3000)
             assert not errors,errors
             browser.close()
         print('BROWSER PASS: startup, waveform, bundle/HEX downloads, invalid source, abstention, fault override, mobile, zero page errors')

@@ -1,0 +1,48 @@
+name: mapped regression
+on:
+  push:
+    paths:
+      - 'src/project.v'
+      - 'test/**'
+      - '.github/workflows/mapped.yaml'
+      - 'formal/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mapped:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    env:
+      PDK: ihp-sg13cmos5l
+      PDK_ROOT: /home/runner/pdk
+    steps:
+      - uses: actions/checkout@v7
+      - uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: e73adb4045731ddec21634146d536380057f6a26
+          pdk_root: /home/runner/pdk
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: pip install -r test/requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y yosys iverilog
+      - name: Map actual RTL to IHP standard cells (pre-route)
+        run: |
+          lib="$PDK_ROOT/$PDK/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib"
+          yosys -p "read_verilog src/project.v; synth -top tt_um_rv_crtl_edgeloom -noabc; dfflibmap -liberty $lib; abc -liberty $lib; clean; stat -liberty $lib; write_verilog -noattr test/gate_level_netlist.v" | tee mapped.log
+          test -s test/gate_level_netlist.v
+      - name: Strict functional gate tests (pre-route, not physical signoff)
+        run: |
+          cd test
+          GATES=yes make
+          python -m cocotb_tools.check_results results.xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mapped-regression
+          path: |
+            mapped.log
+            test/gate_level_netlist.v
+            test/results.xml

@@ -1,0 +1,11 @@
+# Phase 7 — reset mapping remediation candidate
+
+The previous revision fabe0a47f08ac22fbdaa84c09dfb0a33c7a3926d completed its official GDS and precheck, but all ten gate-level groups failed on unknown output bits. See run 47416250899. Diagnostic run 47416250900 traced the unknown combinational cone to delay_left[4], [10] and [20]. The archived netlist maps each of those registers to sg13cmos5l_dfrbpq_1 with RESET_B tied high (synchronous reset implemented in D logic). The archived instruction RAM and contract registers were known at START. RAM prefill and ideal clock experiments did not resolve the failure. A specific four-state reset propagation problem is suspected, not yet proven fixed.
+
+The candidate isolates the delay-counter logic and preserves a reset-dominant clear mask with an explicit kept intermediate boundary. It retains synchronous reset, START, ABORT, deadline and instruction occupancy semantics. No changes to ISA, memory capacity, protocol programs or the formal contract assertions. A reset/restart pin-level test exercises high counter bits, ABORT and deselection. Sequential equivalence against the exact preceding RTL and the existing contract proof are separate checks. A fast pre-route standard-cell mapping regression uses the same PDK revision but not the physical flow's mapping strategy; a passing result cannot replace official routed gate simulation.
+
+Physical configuration retains the 20 ns clock and all existing check settings; it strengthens slew/cap repair margins from the resolved defaults of 20% to 30% and enables experimental post-global-route design repair. This is an attempt to improve reported electrical violations, not a claim of closure. Reference: https://librelane.readthedocs.io/en/latest/reference/flows.html and https://librelane.readthedocs.io/en/latest/reference/step_config_vars.html. Revert or adjust if actual flow evidence shows regression.
+
+The workbench mobile diagnostic reported viewport 390, document scroll width 634, and no element boxes extending beyond the viewport. The candidate explicitly wraps long JSON status text and removes the canvas minimum drawing width. Browser assertions at 390 and 320 pixels must pass.
+
+No changes are made to official Tiny Tapeout precheck or gate test criteria. No X coercion, simulated force, false-path additions or signoff waiver.

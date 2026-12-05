@@ -44,6 +44,31 @@ module tt_um_rv_crtl_edgeloom (
  wire drive_violation = |(drive_oe & (~allowed | (drive_data & od_only)));
  wire shift_violation = |(shift_oe & (~allowed | (shift_data & od_only)));
  wire abort_now = event_pending && cmd == 3'd4;
+ // Separate reset-dominant counter datapath. Preserve the synchronous
+ // reset/START/ABORT priority and instruction occupancy of the baseline.
+ wire delay_clear = !rst_n || !ena || abort_now ||
+                    (event_pending && !running && cmd==3'd3);
+ wire delay_deadline = remaining==0 ||
+     (remaining==1 && (delay_left!=0 || pc[6] || !valid[pc[5:0]] || op!=0));
+ reg [23:0] delay_progress;
+ always @* begin
+    delay_progress = delay_left;
+    if (running && !delay_deadline) begin
+        if (delay_left!=0) delay_progress = delay_left-1'b1;
+        else if (!pc[6] && valid[pc[5:0]]) begin
+            if (op==4'h2 && ins[23:0]!=0)
+                delay_progress = ins[23:0]-1'b1;
+            else if ((op==4'h5 || op==4'hb) &&
+                     (side_mask&pin_mask)==0 && ins[7:0]!=0 && !shift_violation)
+                delay_progress = {16'b0,ins[7:0]}-1'b1;
+        end
+    end
+ end
+ // Preserve the reset boundary through logic mapping. The clear mask
+ // dominates any unknown feedback from the uninitialised counter.
+ (* keep = "true" *) wire [23:0] delay_uncleared = delay_progress;
+ always @(posedge clk)
+    delay_left <= delay_uncleared & {24{!delay_clear}};
  reg [3:0] read_nibble;
  always @* begin
   case (rd)
@@ -68,7 +93,7 @@ module tt_um_rv_crtl_edgeloom (
  always @(posedge clk) begin
   if (!rst_n || !ena) begin
    valid<=0;ack<=0;running<=0;done<=0;fault<=0;addr<=0;nibs<=0;staging<=0;rd<=0;
-   pc<=0;tx<=0;rx<=0;loops<=0;delay_left<=0;misses<=0;data<=0;oe<=0;
+   pc<=0;tx<=0;rx<=0;loops<=0;misses<=0;data<=0;oe<=0;
    budget<=24'hffffff;remaining<=0;allowed<=8'hff;od_only<=0;guard_stage<=0;guard_nibs<=0;reason<=0;
   end else begin
    if (event_pending) begin
@@ -86,7 +111,7 @@ module tt_um_rv_crtl_edgeloom (
        else begin staging<={staging[23:0],nib};nibs<=nibs+1'b1;end
       end
       3'd3: begin
-       pc<={1'b0,addr};tx<=0;rx<=0;loops<=0;delay_left<=0;misses<=0;data<=0;oe<=0;
+       pc<={1'b0,addr};tx<=0;rx<=0;loops<=0;misses<=0;data<=0;oe<=0;
        done<=0;remaining<=budget;
        fault<=!valid[addr] || nibs!=0 || guard_nibs!=0 || budget==0;
        running<=valid[addr] && nibs==0 && guard_nibs==0 && budget!=0;
@@ -104,13 +129,13 @@ module tt_um_rv_crtl_edgeloom (
      endcase
     end
    end
-   if (abort_now) begin running<=0;done<=0;fault<=0;oe<=0;delay_left<=0;misses<=0;nibs<=0;staging<=0;guard_nibs<=0;guard_stage<=0;reason<=0;end
+   if (abort_now) begin running<=0;done<=0;fault<=0;oe<=0;misses<=0;nibs<=0;staging<=0;guard_nibs<=0;guard_stage<=0;reason<=0;end
    else if (running) begin
     if (remaining!=0) remaining<=remaining-1'b1;
     // Terminal edge: only a valid HALT may finish at the budget boundary.
     if (remaining==0 || (remaining==1 && (delay_left!=0 || pc[6] || !valid[pc[5:0]] || op!=0))) begin
      running<=0;fault<=1;oe<=0;reason<=4;
-    end else if (delay_left!=0) delay_left<=delay_left-1'b1;
+    end else if (delay_left!=0) begin end // independent delay register below
     else if (pc[6] || !valid[pc[5:0]]) begin running<=0;fault<=1;oe<=0;reason<=1;end
     else begin
      // Default advance. Blocking operations override this assignment.
@@ -118,7 +143,7 @@ module tt_um_rv_crtl_edgeloom (
      case(op)
       4'h0: begin running<=0;done<=1;oe<=0;end
       4'h1: if (drive_violation) begin running<=0;fault<=1;oe<=0;reason<=3;end else begin data<=drive_data;oe<=drive_oe;end
-      4'h2: if (ins[23:0]!=0) delay_left<=ins[23:0]-1'b1;
+      4'h2: if (ins[23:0]!=0) begin end
              else begin running<=0;fault<=1;oe<=0;reason<=1;end
       4'h3: begin
        if (ins[11:0]==0) begin running<=0;fault<=1;oe<=0;reason<=1;end
@@ -133,7 +158,6 @@ module tt_um_rv_crtl_edgeloom (
        else begin
         data<=shift_data;oe<=shift_oe;
         tx<=ins[24] ? {tx[14:0],1'b0} : {1'b0,tx[15:1]};
-        delay_left<={16'b0,ins[7:0]}-1'b1;
        end
       end
       4'h6: rx<=ins[24] ? {rx[14:0],pins[pin]} : {pins[pin],rx[15:1]};

@@ -3,7 +3,7 @@
 [![RTL tests](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/test.yaml/badge.svg)](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/test.yaml)
 [![GDS flow](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/gds.yaml/badge.svg)](https://github.com/RV-crtl/ttihp-edgeloom/actions/workflows/gds.yaml)
 
-**Phase 6 / verification and release candidate — physical signoff outstanding.** Jane Street Protocol Emulator ASIC Competition, IHP CMOS5L, 8x4 Tiny Tapeout tiles. One reloadable 64-word processor executes protocol software with a separate host-owned transaction contract. No hardwired UART/SPI/I2C peripheral.
+**Phase 7 / reset-mapping remediation — physical signoff outstanding.** Jane Street Protocol Emulator ASIC Competition, IHP CMOS5L, 8x4 Tiny Tapeout tiles. One reloadable 64-word processor executes protocol software with a separate host-owned transaction contract. No hardwired UART/SPI/I2C peripheral.
 
 ## Why EdgeLoom?
 An independent hardware guard checks candidate pin values and directions before registering them, enforces allowed-output and open-drain masks, and stops execution on a finite cycle budget even if the program loops. The program cannot relax the contract. All GPIO are released on termination, abort, reset or deselection. These are synchronous logical properties, not guarantees of analog safety, glitch freedom or protection from an untrusted host.
@@ -69,3 +69,7 @@ The same pin-level tests are configured for the official functional gate-level s
 The Python models passed their local regression, including directed protocol cases, 1,000 random WAIT cases, 2,000 random contract programs and 128 per-pin truth-table cases. RTL simulation and physical implementation are being assessed by the official workflows; do not claim tapeout readiness before checking this revision's results. There is no fabricated silicon yet. Full UART streaming, arbitrary-length I2C and further timing coverage remain development goals; the host interface adapter is not yet board-tested.
 
 Open source under Apache-2.0. ChatGPT assisted architecture, RTL, assembler, model, verification and documentation. Independent wire-level verification is established for the tested cases; Phase 4 synchronous invariants are formally proven under the stated reset/two-state assumptions; physical signoff remains open (baseline GDS success, gate-level unknown values under investigation).
+
+## Phase 7 remediation
+
+The prior official GDS and precheck passed, but functional gate simulation failed. The diagnostic isolated unknown delay-counter state. The new reset-dominant datapath is a candidate correction; see [diagnosis and verification plan](evidence/phase7-remediation.md). All verification gates must be rerun on this RTL. No tapeout-ready claim.

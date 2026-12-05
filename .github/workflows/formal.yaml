@@ -14,8 +14,15 @@ jobs:
         run: |
           set -o pipefail
           python3 formal/run.py | tee formal.log
+      - name: Check sequential equivalence to baseline
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 formal/equivalence.py | tee equivalence.log
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: formal-log
-          path: formal.log
+          path: |
+            formal.log
+            equivalence.log
