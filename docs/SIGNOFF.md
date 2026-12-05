@@ -1,6 +1,6 @@
 # Fabrication release gate
 
-Status: Phase 14 passed every official job but strict audit still rejects three antenna-diode-loaded fanout findings. Phase 15 attempts wire-length repair without changing RTL, clock, PDK, fanout/cap/slew limits or checks. The final strict GO requires the exact candidate's official fabrication and strict audit to pass. The Phase 14 official-pass fallback is preserved at release/phase14-official-pass. See [Phase 15 evidence](../evidence/phase15-fanout-closure.md).
+Status: Phase 15 official workflow passed and all slew/fanout/capacitance limits passed, but one antenna finding remains. Phase 16 targets the remaining Metal2 branch and increases antenna repair effort. Strict GO requires the exact candidate's official fabrication and strict audit to pass, followed by the automated verified release archive. See [Phase 16 evidence](../evidence/phase16-antenna-closure.md).
 
 For the final submitted commit, record:
 - exact commit, RTL hash, info.yaml/config.json hashes, flow version, PDK, tile allocation

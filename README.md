@@ -97,3 +97,7 @@ The Windows acceptance workflow passed all example image, bundle, audit and work
 ## Phase 15: final fanout remediation and entry preparation
 
 The Phase 14 official workflow is green; three antenna-diode-loaded fanout findings remain under the strict internal audit. See [targeted physical refinement](evidence/phase15-fanout-closure.md), [copy-ready entry fields](docs/ENTRY.md) and [release gate](docs/SIGNOFF.md). The exact official-pass fallback is preserved on release/phase14-official-pass. Phase 15 uses a 300 um wire-length repair target before antenna repair. No RTL or limit changes.
+
+## Phase 16: sole remaining antenna finding
+
+Phase 15 passed every official job and eliminated all fanout, capacitance and slew findings. One Metal2 antenna ratio violation remains. [Detailed diagnosis and correction](evidence/phase16-antenna-closure.md). The strict signoff workflow emits an upload-ready release archive only on exact official and audit success. No RTL or limits changed.
