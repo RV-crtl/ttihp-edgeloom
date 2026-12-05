@@ -16,7 +16,7 @@ EdgeLoom is a reloadable protocol-processing ASIC with a host-owned, hardware-en
 - [Mapped IHP functional simulation](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47470652999): Phase 10 pre-route standard-cell regression, 12/12. Not routed PPA.
 - [Browser verification](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47482931010): desktop/mobile, export and fault handling.
 - [Phase 10 official fabrication](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47470652770): GDS, precheck and 12/12 routed tests passed; strict electrical audit still rejects four fanout and two capacitance violations.
-- [Phase 11 official fabrication](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47482930967): revised electrical repair configuration; running at preparation.
+- [Phase 11 official fabrication](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47482930967): all official jobs passed (including 12/12 routed tests and hosted viewer), but strict internal electrical audit failed. [Phase 14 physical refinement](../evidence/phase14-electrical-refinement.md) documents the next candidate.
 - [Physical evidence](../evidence/phase11-physical-closure.md).
 - [Independent Windows acceptance](ACCEPTANCE.md): owner reports success; [executed Windows CI and retained evidence](../evidence/phase13-acceptance.md).
 - [Optional 90-second demonstration script](DEMO.md).

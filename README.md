@@ -89,3 +89,7 @@ All eleven assembly examples have corresponding HEX images. Run `python tools/ch
 ## Independent acceptance and demonstration
 
 The Windows acceptance workflow passed all example image, bundle, audit and workbench checks. The repository owner separately reported all requested manual checks passed; Pages is enabled. See [retained evidence](evidence/phase13-acceptance.md) and [optional demonstration script](docs/DEMO.md). Final electrical closure remains pending.
+
+## Phase 14: all official fabrication jobs green
+
+[Phase 11 official workflow](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47482930967) passed GDS, precheck, routed simulation and viewer. Strict electrical audit still rejects the four-sink experiment. [Detailed metrics and physical-only refinement](evidence/phase14-electrical-refinement.md). The proven RTL is unchanged; no final electrical closure claim.
