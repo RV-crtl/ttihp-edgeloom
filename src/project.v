@@ -69,6 +69,17 @@ module tt_um_rv_crtl_edgeloom (
  (* keep = "true" *) wire [23:0] delay_uncleared = delay_progress;
  always @(posedge clk)
     delay_left <= delay_uncleared & {24{!delay_clear}};
+ // WAIT counter: isolated reset-dominant feedback, matching the delay
+ // datapath. No opcode or cycle-timing changes.
+ wire wait_match = (pins&mask)==(value&mask);
+ wire wait_expired = misses==ins[11:0]-1'b1;
+ wire wait_step = running && !delay_deadline && delay_left==0 &&
+                  !pc[6] && valid[pc[5:0]] && op==4'h3 && ins[11:0]!=0;
+ wire wait_clear = delay_clear || (wait_step && (wait_match || wait_expired));
+ (* keep = "true" *) wire [11:0] wait_uncleared =
+     wait_step ? (misses+12'd1) : misses;
+ always @(posedge clk)
+     misses <= wait_uncleared & {12{!wait_clear}};
  reg [3:0] read_nibble;
  always @* begin
   case (rd)
@@ -93,7 +104,7 @@ module tt_um_rv_crtl_edgeloom (
  always @(posedge clk) begin
   if (!rst_n || !ena) begin
    valid<=0;ack<=0;running<=0;done<=0;fault<=0;addr<=0;nibs<=0;staging<=0;rd<=0;
-   pc<=0;tx<=0;rx<=0;loops<=0;misses<=0;data<=0;oe<=0;
+   pc<=0;tx<=0;rx<=0;loops<=0;data<=0;oe<=0;
    budget<=24'hffffff;remaining<=0;allowed<=8'hff;od_only<=0;guard_stage<=0;guard_nibs<=0;reason<=0;
   end else begin
    if (event_pending) begin
@@ -111,7 +122,7 @@ module tt_um_rv_crtl_edgeloom (
        else begin staging<={staging[23:0],nib};nibs<=nibs+1'b1;end
       end
       3'd3: begin
-       pc<={1'b0,addr};tx<=0;rx<=0;loops<=0;misses<=0;data<=0;oe<=0;
+       pc<={1'b0,addr};tx<=0;rx<=0;loops<=0;data<=0;oe<=0;
        done<=0;remaining<=budget;
        fault<=!valid[addr] || nibs!=0 || guard_nibs!=0 || budget==0;
        running<=valid[addr] && nibs==0 && guard_nibs==0 && budget!=0;
@@ -129,7 +140,7 @@ module tt_um_rv_crtl_edgeloom (
      endcase
     end
    end
-   if (abort_now) begin running<=0;done<=0;fault<=0;oe<=0;misses<=0;nibs<=0;staging<=0;guard_nibs<=0;guard_stage<=0;reason<=0;end
+   if (abort_now) begin running<=0;done<=0;fault<=0;oe<=0;nibs<=0;staging<=0;guard_nibs<=0;guard_stage<=0;reason<=0;end
    else if (running) begin
     if (remaining!=0) remaining<=remaining-1'b1;
     // Terminal edge: only a valid HALT may finish at the budget boundary.
@@ -147,9 +158,9 @@ module tt_um_rv_crtl_edgeloom (
              else begin running<=0;fault<=1;oe<=0;reason<=1;end
       4'h3: begin
        if (ins[11:0]==0) begin running<=0;fault<=1;oe<=0;reason<=1;end
-       else if ((pins&mask)==(value&mask)) misses<=0;
-       else if (misses==ins[11:0]-1'b1) begin running<=0;fault<=1;oe<=0;misses<=0;reason<=2;end
-       else begin misses<=misses+1'b1;pc<=pc;end
+       else if (wait_match) begin end
+       else if (wait_expired) begin running<=0;fault<=1;oe<=0;reason<=2;end
+       else begin pc<=pc;end
       end
       4'h4: if (ins[27]) rx<=ins[15:0]; else tx<=ins[15:0];
       4'h5,4'hb: begin

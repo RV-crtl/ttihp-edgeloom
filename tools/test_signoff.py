@@ -3,7 +3,7 @@ import copy,csv,json,sys,tempfile,unittest
 from pathlib import Path
 import xml.etree.ElementTree as ET
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from signoff_audit import audit,EXPECTED,PRECHECK,ZERO,CORNERS,TOP
+from signoff_audit import audit,EXPECTED,PRECHECK,ZERO,CORNERS,TOP,WAIT_TEST
 
 class Signoff(unittest.TestCase):
     def setUp(self):
@@ -40,6 +40,12 @@ class Signoff(unittest.TestCase):
         self.put(name+'/results.xml',ET.tostring(r))
     def result(self):return audit(self.root,self.run,self.jobs,self.src)
     def test_positive_fixture(self):self.assertTrue(self.result()['passed'])
+    def test_wait_inventory(self):
+        self.src['src/project.v']=b'// wait_uncleared'
+        self.put('tt_submission/src/project.v',self.src['src/project.v'])
+        self.assertFalse(self.result()['passed'])
+        self.xml('gatelevel_test_results',EXPECTED|{WAIT_TEST},True)
+        self.assertTrue(self.result()['passed'])
     def test_wrong_job(self):
         self.jobs['jobs'][1]['head_sha']='2'*40;self.assertFalse(self.result()['passed'])
     def test_changed_source(self):

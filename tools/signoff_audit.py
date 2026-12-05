@@ -20,6 +20,7 @@ ZERO=('route__drc_errors','magic__drc_error__count','route__antenna_violation__c
       'design__max_cap_violation__count')
 PRECHECK={'KLayout pin label overlapping drawing','KLayout SG13CMOS5L DRC','KLayout zero area','KLayout Checks','Pin check','Boundary check','Layer check','Cell name check','Analog pin check','Verilog syntax check'}
 SOURCE=('src/project.v','src/config.json','info.yaml')
+WAIT_TEST='test_reset.wait_counter_boundaries'
 CORNERS=('nom_fast_1p32V_m40C','nom_typ_1p20V_25C','nom_slow_1p08V_125C')
 def digest(data):return hashlib.sha256(data).hexdigest()
 def unique(root,name):
@@ -84,7 +85,8 @@ def audit(root,run,jobs,expected_source):
             name=c.attrib['classname']+'.'+c.attrib['name']
             require(name not in results,'duplicate test '+name)
             results[name]='fail' if any(c.find(k) is not None for k in ('failure','error','skipped')) else 'pass'
-        require(set(results)==EXPECTED and len(cases)==len(EXPECTED),'incomplete or unexpected routed test inventory')
+        expected=EXPECTED|({WAIT_TEST} if b'wait_uncleared' in expected_source['src/project.v'] else set())
+        require(set(results)==expected and len(cases)==len(expected),'incomplete or unexpected routed test inventory')
         require(all(v=='pass' for v in results.values()),'routed regression contains failure/error/skip')
     def precheck():
         files=[p for p in (root/'precheck_reports').rglob('*') if p.is_file()]
