@@ -93,3 +93,7 @@ The Windows acceptance workflow passed all example image, bundle, audit and work
 ## Phase 14: all official fabrication jobs green
 
 [Phase 11 official workflow](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47482930967) passed GDS, precheck, routed simulation and viewer. Strict electrical audit still rejects the four-sink experiment. [Detailed metrics and physical-only refinement](evidence/phase14-electrical-refinement.md). The proven RTL is unchanged; no final electrical closure claim.
+
+## Phase 15: final fanout remediation and entry preparation
+
+The Phase 14 official workflow is green; three antenna-diode-loaded fanout findings remain under the strict internal audit. See [targeted physical refinement](evidence/phase15-fanout-closure.md), [copy-ready entry fields](docs/ENTRY.md) and [release gate](docs/SIGNOFF.md). The exact official-pass fallback is preserved on release/phase14-official-pass. Phase 15 uses a 300 um wire-length repair target before antenna repair. No RTL or limit changes.

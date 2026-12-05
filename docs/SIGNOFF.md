@@ -1,6 +1,6 @@
 # Fabrication release gate
 
-Status: NOT READY under strict internal release gate. Phase 10 passed official GDS, precheck and 12/12 routed groups; audit identified four fanout and two capacitance violations. See [Phase 11 physical evidence](../evidence/phase11-physical-closure.md). Current revision tightens repair targets without altering RTL. Reinspect the exact final candidate.
+Status: Phase 14 passed every official job but strict audit still rejects three antenna-diode-loaded fanout findings. Phase 15 attempts wire-length repair without changing RTL, clock, PDK, fanout/cap/slew limits or checks. The final strict GO requires the exact candidate's official fabrication and strict audit to pass. The Phase 14 official-pass fallback is preserved at release/phase14-official-pass. See [Phase 15 evidence](../evidence/phase15-fanout-closure.md).
 
 For the final submitted commit, record:
 - exact commit, RTL hash, info.yaml/config.json hashes, flow version, PDK, tile allocation

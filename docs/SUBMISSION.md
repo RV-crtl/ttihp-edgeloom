@@ -1,6 +1,6 @@
 # EdgeLoom — competition entry preparation
 
-**Status: final physical verification pending. Do not submit as a signed-off design yet.**
+**Status: official fabrication GO at Phase 14; strict electrical release pending Phase 15. Do not claim zero electrical violations until the exact release audit passes.**
 
 ## Project summary
 EdgeLoom is a reloadable protocol-processing ASIC with a host-owned, hardware-enforced execution contract. The same generic instruction engine executes UART, SPI, I2C, Manchester, LED pulse-width signalling, 1-Wire and custom PulseTag programs. A conservative host analyser infers transaction cycle limits and pin permissions, abstaining when it cannot establish a bounded envelope. The separate hardware guard enforces output masks, open-drain restrictions and deadlines, releasing GPIO on termination or faults.
@@ -17,7 +17,9 @@ EdgeLoom is a reloadable protocol-processing ASIC with a host-owned, hardware-en
 - [Browser verification](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47482931010): desktop/mobile, export and fault handling.
 - [Phase 10 official fabrication](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47470652770): GDS, precheck and 12/12 routed tests passed; strict electrical audit still rejects four fanout and two capacitance violations.
 - [Phase 11 official fabrication](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47482930967): all official jobs passed (including 12/12 routed tests and hosted viewer), but strict internal electrical audit failed. [Phase 14 physical refinement](../evidence/phase14-electrical-refinement.md) documents the next candidate.
-- [Physical evidence](../evidence/phase11-physical-closure.md).
+- [Phase 14 official fabrication](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47493619157): all jobs passed, including hosted viewer, 12/12 routed groups and ten prechecks. [Strict audit](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47504091344): three residual fanout findings only.
+- [Phase 15 physical remediation](../evidence/phase15-fanout-closure.md).
+- [Copy-ready entry fields](ENTRY.md).
 - [Independent Windows acceptance](ACCEPTANCE.md): owner reports success; [executed Windows CI and retained evidence](../evidence/phase13-acceptance.md).
 - [Optional 90-second demonstration script](DEMO.md).
 
@@ -30,7 +32,7 @@ EdgeLoom is a reloadable protocol-processing ASIC with a host-owned, hardware-en
 6. Present final GDS, physical reports, precheck and routed regression only after the exact candidate passes.
 
 ## Submission checklist
-Public repository: https://github.com/RV-crtl/ttihp-edgeloom ; licence Apache-2.0 ; functional fallback c79f1a74af12da8e0b4ddbc0f833aa85c6153309; physical optimisation candidate 0e12297b9aec010b4ad4c47407d7dfc9cb317f36 (documentation and generated example follow-ups do not change the engineering inputs). Final routed GDS, official precheck, full gate-level regression and internal electrical audit must be confirmed and archived before release. Include the final evidence links and exact commit in the form. Disclose ChatGPT assistance in design, code, testing and documentation. No fabricated silicon or general protocol-compliance guarantee is claimed.
+Public repository: https://github.com/RV-crtl/ttihp-edgeloom ; licence Apache-2.0 ; official-pass fallback bca7da5e301c1b113b9c778e76e87e8349f8965b (release/phase14-official-pass); Phase 15 physical optimisation candidate is the subsequent config revision. Final routed GDS, official precheck, full gate-level regression and internal electrical audit must be confirmed and archived before release. Include the final evidence links and exact commit in the form. Disclose ChatGPT assistance in design, code, testing and documentation. No fabricated silicon or general protocol-compliance guarantee is claimed.
 
 Official competition: https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/
 Official announcement: https://blog.janestreet.com/protocol-emulator-asic-competition/
