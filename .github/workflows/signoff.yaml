@@ -38,9 +38,19 @@ jobs:
             gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "signoff/$name" || echo "Missing artifact: $name"
           done
       - name: Verify audit acceptance and rejection logic
-        run: python3 tools/test_signoff.py
+        run: |
+          python3 tools/test_signoff.py
+          python3 tools/test_release_package.py
       - name: Strict signoff audit
         run: python3 tools/signoff_audit.py --root signoff --run signoff/run.json --jobs signoff/jobs.json --out signoff/audit.json
+      - name: Create upload-ready release only on strict pass
+        run: python3 tools/release_package.py --root signoff --out release/EdgeLoom_verified_release.zip
+      - name: Publish verified release
+        uses: actions/upload-artifact@v7
+        with:
+          name: EdgeLoom-verified-release
+          path: release/EdgeLoom_verified_release.zip
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: always()
         with:
