@@ -85,3 +85,7 @@ The official [Phase 10 fabrication run](https://github.com/RV-crtl/ttihp-edgeloo
 ## Independent release acceptance
 
 All eleven assembly examples have corresponding HEX images. Run `python tools/check_examples.py --out acceptance/examples.json` to reassemble and validate the images and load-only bundles. See [Windows acceptance](docs/ACCEPTANCE.md) and [submission preparation](docs/SUBMISSION.md). The Phase 10 routed fallback passed all 12 groups; strict physical signoff of the current candidate remains pending.
+
+## Independent acceptance and demonstration
+
+The Windows acceptance workflow passed all example image, bundle, audit and workbench checks. The repository owner separately reported all requested manual checks passed; Pages is enabled. See [retained evidence](evidence/phase13-acceptance.md) and [optional demonstration script](docs/DEMO.md). Final electrical closure remains pending.

@@ -18,7 +18,8 @@ EdgeLoom is a reloadable protocol-processing ASIC with a host-owned, hardware-en
 - [Phase 10 official fabrication](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47470652770): GDS, precheck and 12/12 routed tests passed; strict electrical audit still rejects four fanout and two capacitance violations.
 - [Phase 11 official fabrication](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47482930967): revised electrical repair configuration; running at preparation.
 - [Physical evidence](../evidence/phase11-physical-closure.md).
-- [Independent Windows acceptance](ACCEPTANCE.md).
+- [Independent Windows acceptance](ACCEPTANCE.md): owner reports success; [executed Windows CI and retained evidence](../evidence/phase13-acceptance.md).
+- [Optional 90-second demonstration script](DEMO.md).
 
 ## Demonstration sequence (optional)
 1. Run python tools/workbench.py and open the local browser URL.
