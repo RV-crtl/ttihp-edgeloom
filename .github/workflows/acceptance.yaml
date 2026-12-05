@@ -1,0 +1,26 @@
+name: release acceptance
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Validate release example images and bundles
+        run: python tools/check_examples.py --out acceptance/examples.json
+      - name: Validate audit controls
+        run: python tools/test_signoff.py
+      - name: Check local workbench and bundle validation
+        run: |
+          python test/test_workbench.py
+          python test/test_bundle.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: release-acceptance
+          path: acceptance/examples.json
