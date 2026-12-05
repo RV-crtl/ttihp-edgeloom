@@ -37,6 +37,8 @@ jobs:
           for name in tt_submission gatelevel_test_results precheck_reports; do
             gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "signoff/$name" || echo "Missing artifact: $name"
           done
+      - name: Verify audit acceptance and rejection logic
+        run: python3 tools/test_signoff.py
       - name: Strict signoff audit
         run: python3 tools/signoff_audit.py --root signoff --run signoff/run.json --jobs signoff/jobs.json --out signoff/audit.json
       - uses: actions/upload-artifact@v7

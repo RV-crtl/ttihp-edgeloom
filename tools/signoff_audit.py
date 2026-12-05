@@ -18,6 +18,7 @@ ZERO=('route__drc_errors','magic__drc_error__count','route__antenna_violation__c
       'design__lvs_error__count','design__lint_error__count','design__lint_warning__count',
       'design__max_slew_violation__count','design__max_fanout_violation__count',
       'design__max_cap_violation__count')
+PRECHECK={'KLayout pin label overlapping drawing','KLayout SG13CMOS5L DRC','KLayout zero area','KLayout Checks','Pin check','Boundary check','Layer check','Cell name check','Analog pin check','Verilog syntax check'}
 SOURCE=('src/project.v','src/config.json','info.yaml')
 CORNERS=('nom_fast_1p32V_m40C','nom_typ_1p20V_25C','nom_slow_1p08V_125C')
 def digest(data):return hashlib.sha256(data).hexdigest()
@@ -56,12 +57,19 @@ def audit(root,run,jobs,expected_source):
             p=unique(sub,f'{TOP}.{ext}');data=p.read_bytes()
             require(bool(data),f'empty {ext}')
             hashes[p.name]=digest(data)
-        raw=dict(csv.reader(io.StringIO(unique(sub,'metrics.csv').read_text())))
+        rows=list(csv.reader(io.StringIO(unique(sub,'metrics.csv').read_text())))
+        require(all(len(row)==2 for row in rows),'malformed metric row')
+        raw=dict(rows)
+        require(len(raw)==len(rows),'duplicate metric names')
         def val(key):
             x=float(raw[key])
             if not math.isfinite(x):raise ValueError('non-finite metric '+key)
             metrics[key]=x;return x
         for key in ZERO:require(val(key)==0,key+' nonzero')
+        for key in ZERO[-3:]:
+            for c in CORNERS:
+                k=key+'__corner:'+c
+                require(val(k)==0,k+' nonzero')
         for kind in ('setup','hold'):
             for suffix in ('',)+tuple('__corner:'+c for c in CORNERS):
                 require(val(f'timing__{kind}__ws{suffix}')>=0,'negative '+kind+' slack '+suffix)
@@ -82,6 +90,10 @@ def audit(root,run,jobs,expected_source):
         files=[p for p in (root/'precheck_reports').rglob('*') if p.is_file()]
         require(bool(files) and any(p.stat().st_size for p in files),'missing precheck report files')
         for p in files:hashes['precheck/'+str(p.relative_to(root/'precheck_reports'))]=digest(p.read_bytes())
+        cases=list(ET.parse(unique(root/'precheck_reports','results.xml')).getroot().iter('testcase'))
+        names=[c.attrib['name'] for c in cases]
+        require(set(names)==PRECHECK and len(names)==len(PRECHECK),'incomplete or unexpected precheck inventory')
+        require(all(not any(c.find(k) is not None for k in ('failure','error','skipped')) for c in cases),'precheck contains failure/error/skip')
     for fn in (physical,gate,precheck):check(fn)
     return {'schema':'edgeloom-signoff-audit-v1','run':rid,'commit':sha,
             'passed':not errors,'errors':errors,'metrics':metrics,'routed_tests':results,'sha256':hashes,
