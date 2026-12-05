@@ -81,3 +81,7 @@ The Phase 7 routed GDS and precheck passed, but six of eleven functional gate gr
 ## Phase 11: routed functional closure
 
 The official [Phase 10 fabrication run](https://github.com/RV-crtl/ttihp-edgeloom/actions/runs/47470652770) passed GDS, precheck and 12/12 routed tests. The strict internal audit still rejects four fanout and two capacitance violations. [Physical evidence and targeted cleanup](evidence/phase11-physical-closure.md). The current revision changes physical repair settings only, not RTL. Hosted viewer deployment is conditional on Pages being enabled; layout artifacts remain available.
+
+## Independent release acceptance
+
+All eleven assembly examples have corresponding HEX images. Run `python tools/check_examples.py --out acceptance/examples.json` to reassemble and validate the images and load-only bundles. See [Windows acceptance](docs/ACCEPTANCE.md) and [submission preparation](docs/SUBMISSION.md). The Phase 10 routed fallback passed all 12 groups; strict physical signoff of the current candidate remains pending.
