@@ -1,11 +1,5 @@
-name: baseline gate diagnostic
-on:
-  push:
-    paths:
-      - 'test/gate_probe.py'
-      - 'test/instrument_gate.py'
-      - '.github/workflows/gate_diagnostic.yaml'
-  workflow_dispatch:
+name: WAIT routed diagnostic
+on: [push, workflow_dispatch]
 permissions:
   contents: read
   actions: read
@@ -22,7 +16,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: tt_submission
-          run-id: 47402864177
+          run-id: 47457911111
           github-token: ${{ github.token }}
           path: baseline
       - name: Verify provenance and netlist source
@@ -31,9 +25,9 @@ jobs:
           import json,pathlib,hashlib
           root=pathlib.Path('baseline')
           meta=next(root.rglob('commit_id.json'))
-          assert json.loads(meta.read_text())['commit']=='97afe043f406333e25f25123fd9aadc41bafde6e'
+          assert json.loads(meta.read_text())['commit']=='b92da0f953075e3939e34790565c63a65153f214'
           src=next(root.rglob('project.v'))
-          assert hashlib.sha256(src.read_bytes()).hexdigest()=='cf9ca52179be0d877a9f04c62e882ba042fb3b0ef532a8e0d8e0d1f1efd1618b'
+          assert src.read_bytes()==pathlib.Path('src/project.v').read_bytes()
           net=next(root.rglob('tt_um_rv_crtl_edgeloom.v'))
           pathlib.Path('test/gate_level_netlist.v').write_bytes(net.read_bytes())
           PY
@@ -56,36 +50,18 @@ jobs:
           lib="$PDK_ROOT/$PDK/libs.ref/sg13cmos5l_stdcell/verilog"
           iverilog -g2012 -DFUNCTIONAL -DSIM -s gate_cells -o /tmp/gate_cells "$lib/sg13cmos5l_udp.v" "$lib/sg13cmos5l_stdcell.v" test/gate_cells.v
           vvp /tmp/gate_cells
-      - name: Instrument baseline netlist (read-only observation)
-        if: always()
-        run: python test/instrument_gate.py
-      - name: Controlled RAM-prefill diagnostic (not signoff)
-        if: always()
+      - name: Observe WAIT register and combinational fan-in
+        run: python test/instrument_wait.py
+      - name: Reproduce timeout on unchanged routed netlist
         run: |
           cd test
-          GATES=yes make COCOTB_TEST_MODULES=gate_probe
-          python -m cocotb_tools.check_results results.xml
-      - name: Ideal-clock diagnostic (not physical netlist signoff)
-        if: always()
-        run: |
-          cp test/gate_level_netlist.v /tmp/original-netlist.v
-          python - <<'PY'
-          import pathlib,re
-          p=pathlib.Path('test/gate_level_netlist.v')
-          s,n=re.subn(r'\.CLK\(clknet_leaf_\d+_clk\)', '.CLK(clk)',p.read_text())
-          assert n>2000,n
-          print('DIAGNOSTIC_ONLY clock connections replaced:',n)
-          p.write_text(s)
-          PY
-          cd test
-          make clean
-          GATES=yes make COCOTB_TEST_MODULES=gate_probe
+          GATES=yes make COCOTB_TEST_MODULES=wait_probe
           python -m cocotb_tools.check_results results.xml
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: baseline-gate-diagnostic
+          name: wait-diagnostic
           path: |
             test/results.xml
             test/tb.fst
-            test/output/cone-*.json
+            test/output/wait*.json
