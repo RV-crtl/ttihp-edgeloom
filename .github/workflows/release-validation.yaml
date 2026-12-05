@@ -1,0 +1,36 @@
+name: release packaging validation
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Synthetic acceptance and rejection controls
+        run: |
+          python3 tools/test_signoff.py
+          python3 tools/test_release_package.py
+      - name: Reject genuine official-pass fallback with electrical findings
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin bca7da5e301c1b113b9c778e76e87e8349f8965b
+          mkdir -p signoff
+          gh run download 47504091344 --name physical-signoff-audit --dir signoff
+          for name in tt_submission gatelevel_test_results precheck_reports; do
+            gh run download 47493619157 --name "$name" --dir "signoff/$name"
+          done
+          if python3 tools/release_package.py --root signoff --out release/should-not-exist.zip > rejection.txt 2>&1; then
+            cat rejection.txt
+            echo "ERROR: invalid physical candidate packaged"
+            exit 1
+          fi
+          cat rejection.txt
+          grep -F 'Strict audit did not pass: design__max_fanout_violation__count nonzero' rejection.txt
+          test ! -e release/should-not-exist.zip
+          echo "PASS: real Phase 14 evidence rejected, no strict release emitted"
