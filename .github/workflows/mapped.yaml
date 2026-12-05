@@ -27,7 +27,18 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r test/requirements.txt
-      - run: sudo apt-get update && sudo apt-get install -y yosys iverilog
+      - name: Install Yosys and official gate simulator
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y yosys
+          wget https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          sudo apt-get install -y ./iverilog_13.0-1_amd64.deb
+          iverilog -V
+      - name: Verify PDK functional models before mapping
+        run: |
+          lib="$PDK_ROOT/$PDK/libs.ref/sg13cmos5l_stdcell/verilog"
+          iverilog -g2012 -DFUNCTIONAL -DSIM -s gate_cells -o /tmp/gate_cells "$lib/sg13cmos5l_udp.v" "$lib/sg13cmos5l_stdcell.v" test/gate_cells.v
+          vvp /tmp/gate_cells
       - name: Map actual RTL to IHP standard cells (pre-route)
         run: |
           lib="$PDK_ROOT/$PDK/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib"
